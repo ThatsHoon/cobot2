@@ -38,6 +38,41 @@
       z-index: 0;
       pointer-events: none;
     }
+    /* Demo build only: still image of the wait face, shown until the visitor
+       wakes the character. Same fit rule as pickLayout(). */
+    #wake {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      z-index: 1;
+      color: #fff;
+      font: inherit;
+    }
+    #wake img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    @media (orientation: portrait) {
+      #wake img { object-fit: contain; }
+    }
+    #wake span {
+      position: absolute;
+      left: 50%;
+      bottom: 8vh;
+      transform: translateX(-50%);
+      padding: 0.6em 1.2em;
+      border-radius: 2em;
+      background: rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
     #stt-overlay {
       position: absolute;
       top: 12vh;
@@ -65,8 +100,11 @@
   <div id="stt-overlay" aria-live="polite"></div>
   <canvas id="rive-canvas"></canvas>
 
-  <script src="https://unpkg.com/@rive-app/webgl2@2.37.6"></script>
   <script>
+    // 전시용 데모: 백엔드(음성 인식, 로봇) 없이 표정만 보여준다. 애니메이션 엔진(약 860KB)은
+    // 방문자가 화면을 눌렀을 때 받는다. 백엔드와 함께 쓸 때는 false 로 바꾼다.
+    const DEMO = true;
+    const RIVE_URL = "https://unpkg.com/@rive-app/webgl2@2.37.6";
     const FACE_FALLBACK_MS = 20000;   // emergency return to wait if TTS never ends
     const STATE_MACHINE = "State Machine 1";
     const ARTBOARD = "Artboard";
@@ -185,7 +223,9 @@
       });
     }
 
-    const r = new rive.Rive({
+    let r = null;
+    function startRive(onReady) {
+    r = new rive.Rive({
       src: "riv_ai_button.riv",
       canvas: canvas,
       autoplay: true,
@@ -202,6 +242,7 @@
           "→ Click Trigger bound:",
           !!clickTrigger
         );
+        onReady?.();
       },
       onStateChange: (event) => {
         // event.data is an array of newly-active state names (one per layer).
@@ -217,8 +258,18 @@
         }
       },
     });
+    }
+
+    function loadRive(onReady, onFail) {
+      const s = document.createElement("script");
+      s.src = RIVE_URL;
+      s.onload = () => startRive(onReady);
+      s.onerror = () => { s.remove(); onFail?.(); };
+      document.head.append(s);
+    }
 
     window.addEventListener("resize", () => {
+      if (!r) return;
       r.layout = pickLayout();
       r.resizeDrawingSurfaceToCanvas();
     });
@@ -294,7 +345,39 @@
       });
     }
 
-    connectWs();
+    function startDemo() {
+      const HINT = "눌러서 깨우기";
+      const wake = document.createElement("button");
+      wake.id = "wake";
+      wake.innerHTML = `<img src="wait.webp" alt="잠든 HOMIE 얼굴"><span>${HINT}</span>`;
+      const label = wake.querySelector("span");
+      let ready = false;
+      wake.addEventListener("click", () => {
+        if (ready) {
+          setFace(currentFace === FACE_WAIT ? FACE_SMILE : FACE_WAIT);
+          label.hidden = true;
+          return;
+        }
+        if (wake.disabled) return;
+        wake.disabled = true;
+        label.textContent = "깨우는 중…";
+        loadRive(() => {
+          ready = true;
+          wake.disabled = false;
+          wake.querySelector("img").remove();
+          label.hidden = true;
+          wake.setAttribute("aria-label", "표정 바꾸기");
+          setFace(FACE_SMILE);
+        }, () => {
+          wake.disabled = false;
+          label.textContent = HINT;
+        });
+      });
+      document.body.append(wake);
+    }
+
+    if (DEMO) startDemo();
+    else loadRive(connectWs);
   </script>
 </body>
 </html>
