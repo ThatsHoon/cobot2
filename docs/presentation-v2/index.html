@@ -87,27 +87,27 @@
     </header>
     <div class="slide-body actions-grid">
       <div class="action-card">
-        <img class="gif" src="assets/media/demo-apple-find.gif" alt="사과 어디있어">
+        <video class="gif" src="assets/media/demo-apple-find-m.mp4"  autoplay loop muted playsinline></video>
         <div class="label"><span class="cmd">finding</span> — "사과 어디 있어?"</div>
       </div>
       <div class="action-card">
-        <img class="gif" src="assets/media/demo-apple-pick.gif" alt="사과 잡아">
+        <video class="gif" src="assets/media/demo-apple-pick-m.mp4"  autoplay loop muted playsinline></video>
         <div class="label"><span class="cmd">pick</span> — "사과 잡아"</div>
       </div>
       <div class="action-card">
-        <img class="gif" src="assets/media/demo-apple-trash.gif" alt="사과 버려">
+        <video class="gif" src="assets/media/demo-apple-trash-m.mp4"  autoplay loop muted playsinline></video>
         <div class="label"><span class="cmd">trash</span> — "사과 버려"</div>
       </div>
       <div class="action-card">
-        <img class="gif" src="assets/media/demo-shaker-pick.gif" alt="후추통 잡아">
+        <video class="gif" src="assets/media/demo-shaker-pick-m.mp4"  autoplay loop muted playsinline></video>
         <div class="label"><span class="cmd">pick</span> — "후추통 잡아"</div>
       </div>
       <div class="action-card">
-        <img class="gif" src="assets/media/demo-shaker-shake.gif" alt="후추통 흔들어">
+        <video class="gif" src="assets/media/demo-shaker-shake-m.mp4"  autoplay loop muted playsinline></video>
         <div class="label"><span class="cmd">shake</span> — "후추통 흔들어"</div>
       </div>
       <div class="action-card">
-        <img class="gif" src="assets/media/demo-shaker-pour.gif" alt="후추통 부어">
+        <video class="gif" src="assets/media/demo-shaker-pour.mp4"  autoplay loop muted playsinline></video>
         <div class="label"><span class="cmd">pour</span> — "후추통 접시에 부어"</div>
       </div>
     </div>
@@ -442,7 +442,7 @@ base_pose = <span class="k">cam_pose_to_base_pose</span>(
       </div>
       <div class="img-wrap">
         <div class="panel-label">Manager UI 대시보드 (실시간)</div>
-        <img src="assets/media/ui-admin-dashboard.gif" alt="Manager 대시보드">
+        <video src="assets/media/ui-admin-dashboard.mp4"  autoplay loop muted playsinline></video>
       </div>
     </div>
     <aside class="notes">
@@ -754,6 +754,19 @@ ld.add_action(<span class="k">SetEnvironmentVariable</span>(
       if (window.lucide) lucide.createIcons();
     });
   });
+</script>
+<script>
+/* 슬라이드 복귀 시 영상 자동 재생 — 뷰포트에 보이면 play, 벗어나면 pause */
+(function(){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var v=e.target;
+      if(e.isIntersecting&&e.intersectionRatio>0.25){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+      else{try{v.pause();}catch(_){}}
+    });
+  },{threshold:[0,0.25,0.6]});
+  document.querySelectorAll('video').forEach(function(v){io.observe(v);});
+})();
 </script>
 </body>
 </html>
